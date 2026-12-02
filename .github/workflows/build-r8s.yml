@@ -10,7 +10,7 @@ permissions:
 jobs:
   build:
     name: Build r8s with KernelSU
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
 
     steps:
@@ -28,6 +28,8 @@ jobs:
             curl flex git \
             libelf-dev libssl-dev \
             libncurses-dev libarchive-tools \
+            libstdc++6 \
+            gcc-13 g++-13 \
             pahole python3 rsync \
             cpio zip unzip \
             device-tree-compiler \
@@ -53,6 +55,12 @@ jobs:
             echo "Compiler not found."
             echo "Build script must prepare or download it."
           fi
+
+      - name: Check C++ runtime
+        run: |
+          echo "=== GLIBCXX VERSION ==="
+          strings /usr/lib/x86_64-linux-gnu/libstdc++.so.6 | grep GLIBCXX_3.4.32
+          echo "C++ runtime is ready"
 
       - name: Check build script
         run: |
