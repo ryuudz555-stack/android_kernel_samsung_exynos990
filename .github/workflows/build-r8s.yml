@@ -39,21 +39,38 @@ jobs:
           uname -m
           df -h
           git submodule status
-          test -f toolchain/neutron_18/bin/clang-18
+
+          if [ -f toolchain/neutron_18/bin/clang-18 ]; then
+            echo "Neutron Clang 18 is available"
+          else
+            echo "Neutron Clang 18 not found."
+            echo "Build script must prepare or download the toolchain."
+          fi
+
+      - name: Check build script
+        run: |
+          test -f build.sh
+          chmod +x build.sh
+          ./build.sh --help || true
 
       - name: Build ExtremeKernel r8s with KernelSU
         run: |
-          chmod +x build.sh
           ./build.sh -m r8s -k y -c n
 
       - name: Verify build output
         run: |
+          echo "=== BUILD OUTPUT ==="
+          find build/out/r8s -maxdepth 2 -type f -print
+
           echo "=== ZIP FILES ==="
           find build/out/r8s -maxdepth 1 -name "*.zip" -type f
+
           echo "=== BOOT IMAGE ==="
           ls -lh build/out/r8s/boot.img
+
           echo "=== DTBO IMAGE ==="
           ls -lh build/out/r8s/dtbo.img
+
           test -n "$(find build/out/r8s -maxdepth 1 -name '*.zip' -type f)"
 
       - name: Upload flashable kernel ZIP
