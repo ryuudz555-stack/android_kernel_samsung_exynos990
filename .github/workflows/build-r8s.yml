@@ -36,24 +36,45 @@ jobs:
 
       - name: Check build environment
         run: |
+          echo "=== ARCHITECTURE ==="
           uname -m
+
+          echo "=== STORAGE ==="
           df -h
+
+          echo "=== SUBMODULES ==="
           git submodule status
-          test -f toolchain/neutron_18/bin/clang-18
+
+          echo "=== NEUTRON CLANG 18 ==="
+          if [ -f toolchain/neutron_18/bin/clang-18 ]; then
+            echo "Compiler found"
+            toolchain/neutron_18/bin/clang-18 --version
+          else
+            echo "Compiler not found."
+            echo "Build script must prepare or download it."
+          fi
+
+      - name: Check build script
+        run: |
+          test -f build.sh
+          chmod +x build.sh
+          echo "Build script is ready"
 
       - name: Build ExtremeKernel r8s with KernelSU
         run: |
-          chmod +x build.sh
           ./build.sh -m r8s -k y -c n
 
       - name: Verify build output
         run: |
           echo "=== ZIP FILES ==="
           find build/out/r8s -maxdepth 1 -name "*.zip" -type f
+
           echo "=== BOOT IMAGE ==="
           ls -lh build/out/r8s/boot.img
+
           echo "=== DTBO IMAGE ==="
           ls -lh build/out/r8s/dtbo.img
+
           test -n "$(find build/out/r8s -maxdepth 1 -name '*.zip' -type f)"
 
       - name: Upload flashable kernel ZIP
